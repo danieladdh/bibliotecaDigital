@@ -22,6 +22,7 @@ public class Libro {
     private String genero;
     private String categoria;
     private String descripcion;
+    private String portadaUrl;
     private Integer anio;
     private Double calificacion;
 

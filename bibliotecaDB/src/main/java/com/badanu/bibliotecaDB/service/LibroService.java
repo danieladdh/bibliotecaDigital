@@ -79,6 +79,7 @@ public class LibroService {
         existente.setGenero(datos.getGenero());
         existente.setCategoria(datos.getCategoria());
         existente.setDescripcion(datos.getDescripcion());
+        existente.setPortadaUrl(datos.getPortadaUrl());
         existente.setAnio(datos.getAnio());
         existente.setCalificacion(datos.getCalificacion());
 
