@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                 )
                 .authorizeHttpRequests(a -> a
+                        .requestMatchers("/", "/*.html", "/estudiante/**", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/libros/**").permitAll()
                         // Descomenta la siguiente línea si el catálogo de libros debe ser público sin login:

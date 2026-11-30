@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis multas · BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <h1>Mis multas</h1>
+          <p>Consulta tus cargos y registra el pago simulado de multas pendientes.</p>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card wine">
+          <h3>Total pendiente</h3>
+          <strong id="pending">$0</strong>
+        </article>
+        <article class="summary-card teal">
+          <h3>Total pagado</h3>
+          <strong id="paid">$0</strong>
+        </article>
+      </div>
+      <div id="fines" class="horizontal-list"></div>
+    </main>
+    <div class="modal" id="pay-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close>×</button>
+        <h2>Pago simulado</h2>
+        <p>Se marcará esta multa como pagada en el sistema.</p>
+        <div id="pay-info"></div>
+        <button class="btn wine" id="pay-confirm">Confirmar pago simulado</button>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/multas.js"></script>
+  </body>
+</html>

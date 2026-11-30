@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registro · BibliotecAL</title>
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="auth-card">
+        <aside class="auth-aside teal">
+          <a class="brand" href="/">
+            <span class="brand-mark">📖</span>
+            <span>BibliotecAL</span>
+          </a>
+          <div>
+            <h1>Empieza una nueva historia</h1>
+            <p>Crea tu cuenta de estudiante y encuentra tu próxima lectura favorita.</p>
+            <div class="aside-art" aria-hidden="true">🧑‍🎓📚</div>
+          </div>
+          <small>Tu siguiente libro está más cerca.</small>
+        </aside>
+        <form class="auth-form" id="register-form">
+          <h2>Registro de estudiante</h2>
+          <p class="muted">Completa tus datos para crear tu cuenta.</p>
+          <div class="form-group">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" autocomplete="name" required maxlength="100">
+          </div>
+          <div class="form-group">
+            <label for="matricula">Matrícula Escolar</label>
+            <input id="matricula" name="matricula" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+            <small class="muted">Mínimo 6 caracteres.</small>
+          </div>
+          <p id="register-error" class="notice error" hidden></p>
+          <p id="register-ok" class="notice" hidden></p>
+          <button class="btn wine block" type="submit">Registrar</button>
+          <div class="auth-footer muted">¿Tienes cuenta? <a href="/index.html">Inicia sesión</a></div>
+        </form>
+      </section>
+    </main>
+    <script src="js/api.js"></script>
+    <script>
+      document.querySelector('#register-form').onsubmit = async event => {
+        event.preventDefault();
+        const error = document.querySelector('#register-error');
+        const success = document.querySelector('#register-ok');
+        error.hidden = success.hidden = true;
+
+        try {
+          await API.post('/api/auth/registro', {
+            nombre: document.querySelector('#nombre').value.trim(),
+            matricula: document.querySelector('#matricula').value.trim(),
+            password: document.querySelector('#password').value
+          });
+          success.textContent = 'Tu registro quedó listo. Ya puedes iniciar sesión.';
+          success.hidden = false;
+          event.target.reset();
+        } catch (err) {
+          error.textContent = err.message;
+          error.hidden = false;
+        }
+      };
+    </script>
+  </body>
+</html>

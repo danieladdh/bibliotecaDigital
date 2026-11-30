@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo · BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="page">
+      <section class="section">
+        <div class="section-title">
+          <div>
+            <h1>Libros populares</h1>
+            <p class="muted">Lecturas mejor calificadas por nuestra comunidad.</p>
+          </div>
+        </div>
+        <div class="popular">
+          <button class="carousel-arrow left" id="prev" aria-label="Anterior">‹</button>
+          <div class="popular-track" id="popular-list"></div>
+          <button class="carousel-arrow right" id="next" aria-label="Siguiente">›</button>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-title">
+          <div>
+            <h2>Explorar Catálogo</h2>
+            <p class="muted">Encuentra tu próxima lectura.</p>
+          </div>
+          <span id="book-count" class="muted"></span>
+        </div>
+        <div id="book-grid" class="book-grid"></div>
+      </section>
+    </main>
+    <div class="modal" id="detail-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close>×</button>
+        <div id="detail-content"></div>
+      </div>
+    </div>
+    <div class="modal" id="request-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close>×</button>
+        <h2>Solicitar préstamo</h2>
+        <p class="muted">Confirma los datos de tu solicitud. La ventana de recolección y el vencimiento se calculan al procesar el préstamo.</p>
+        <div id="request-data"></div>
+        <button class="btn wine" id="confirm-request">Enviar solicitud</button>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalogo.js"></script>
+  </body>
+</html>

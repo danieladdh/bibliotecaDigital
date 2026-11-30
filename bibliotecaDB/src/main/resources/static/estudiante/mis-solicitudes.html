@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis solicitudes · BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <h1>Mis solicitudes</h1>
+          <p>Consulta el estado y los datos de recolección de tus solicitudes.</p>
+        </div>
+      </div>
+      <div id="requests" class="horizontal-list"></div>
+    </main>
+    <div class="modal" id="request-detail">
+      <div class="modal-panel">
+        <button class="modal-close" data-close>×</button>
+        <div id="request-detail-content"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/solicitudes.js"></script>
+  </body>
+</html>
