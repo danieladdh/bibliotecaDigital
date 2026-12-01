@@ -84,9 +84,7 @@
           } else if (result.rol === 'PRESTADOR') {
             location.href = 'prestador/panel-prestador.html';
           } else if (result.rol === 'ADMIN') {
-            // Dany pone aqui el suyo
-            error.textContent = 'Acceso confirmado. El portal de administrador aún no está disponible.';
-            error.hidden = false;
+            location.href = 'admin/libros.html';
           }
         } catch (err) {
           error.textContent = err.message;

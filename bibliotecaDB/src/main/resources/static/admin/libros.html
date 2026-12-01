@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Libros · Admin BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+  </head>
+  <body>
+    <div data-navbar="admin" data-toolbar="books"></div>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <h1>Libros</h1>
+          <p id="book-count">Gestiona el catálogo completo del acervo.</p>
+        </div>
+        <button class="btn" id="add-book" type="button">+ Agregar</button>
+      </div>
+      <div id="book-list" class="horizontal-list"></div>
+    </main>
+
+    <div class="modal" id="book-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <h2 id="book-modal-title">Agregar libro</h2>
+        <p class="muted" id="book-modal-subtitle">Completa los datos del libro para publicarlo en el catálogo.</p>
+        <form id="book-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="book-titulo">Título *</label>
+              <input id="book-titulo" required maxlength="150">
+            </div>
+            <div class="form-group">
+              <label for="book-autor">Autor *</label>
+              <input id="book-autor" required maxlength="120">
+            </div>
+            <div class="form-group">
+              <label for="book-genero">Género</label>
+              <input id="book-genero" maxlength="80">
+            </div>
+            <div class="form-group">
+              <label for="book-categoria">Categoría</label>
+              <input id="book-categoria" maxlength="80">
+            </div>
+            <div class="form-group">
+              <label for="book-anio">Año de publicación</label>
+              <input id="book-anio" type="number" min="0" max="2100">
+            </div>
+            <div class="form-group">
+              <label for="book-calificacion">Calificación (0 - 5)</label>
+              <input id="book-calificacion" type="number" step="0.1" min="0" max="5">
+            </div>
+            <div class="form-group">
+              <label for="book-stock">Stock total *</label>
+              <input id="book-stock" type="number" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="book-portada">URL de portada</label>
+              <input id="book-portada" type="url" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="book-descripcion">Descripción</label>
+            <textarea id="book-descripcion" placeholder="Sinopsis breve o trama del libro"></textarea>
+          </div>
+          <p class="muted" id="book-stock-note" hidden></p>
+          <p class="notice error" id="book-error" hidden></p>
+          <div class="modal-actions">
+            <button class="btn soft" data-close type="button">Cancelar</button>
+            <button class="btn" id="book-submit" type="submit">Guardar libro</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="detail-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <div id="detail-content"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="delete-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <h2>Eliminar libro</h2>
+        <p id="delete-text"></p>
+        <div class="modal-actions">
+          <button class="btn soft" data-close type="button">Cancelar</button>
+          <button class="btn wine" id="confirm-delete" type="button">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/admin/libros.js"></script>
+  </body>
+</html>
+

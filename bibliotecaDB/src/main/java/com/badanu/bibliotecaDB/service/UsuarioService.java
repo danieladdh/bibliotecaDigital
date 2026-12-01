@@ -23,6 +23,12 @@ public class UsuarioService {
             @NotBlank @Size(min = 6) String password
     ) {}
 
+    public record ActualizarPrestadorRequest(
+            @NotBlank String nombre,
+            @NotBlank String matricula,
+            @Size(min = 6) String password
+    ) {}
+
     private final UsuarioRepository repo;
     private final PasswordEncoder enc;
 
@@ -37,6 +43,27 @@ public class UsuarioService {
         u.setNombre(r.nombre().trim());
         u.setPassword(enc.encode(r.password()));
         u.setRol(Rol.PRESTADOR);
+        return repo.save(u);
+    }
+
+    public Usuario actualizarPrestador(String id, ActualizarPrestadorRequest r) {
+        Usuario u = repo.findById(id)
+                .filter(Usuario::isActivo)
+                .filter(usuario -> usuario.getRol() == Rol.PRESTADOR)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Prestador no encontrado"));
+
+        String matriculaLimpia = r.matricula().trim();
+        repo.findByMatricula(matriculaLimpia).ifPresent(existente -> {
+            if (!existente.getId().equals(id)) {
+                throw new ApiException(HttpStatus.CONFLICT, "El código ya está registrado");
+            }
+        });
+
+        u.setNombre(r.nombre().trim());
+        u.setMatricula(matriculaLimpia);
+        if (r.password() != null && !r.password().isBlank()) {
+            u.setPassword(enc.encode(r.password()));
+        }
         return repo.save(u);
     }
 

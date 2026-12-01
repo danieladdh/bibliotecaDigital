@@ -15,10 +15,22 @@
     },
     get: path => API.request(path),
     post: (path, body) => API.request(path, { method: 'POST', body: JSON.stringify(body) }),
+    put: (path, body) => API.request(path, { method: 'PUT', body: JSON.stringify(body) }),
     patch: (path, body) => API.request(path, { method: 'PATCH', ...(body ? { body: JSON.stringify(body) } : {}) }),
-    requireStudent() {
-      if (!API.token()) { location.href = '/index.html'; return false; }
+    del: path => API.request(path, { method: 'DELETE' }),
+    requireRole(role) {
+      const user = API.user();
+      if (!API.token() || (role && user.rol !== role)) {
+        location.href = '/index.html';
+        return false;
+      }
       return true;
+    },
+    requireStudent() {
+      return API.requireRole('ESTUDIANTE');
+    },
+    requireAdmin() {
+      return API.requireRole('ADMIN');
     },
     logout() { localStorage.removeItem('bibliotecal.token'); localStorage.removeItem('bibliotecal.user'); location.href = '/index.html'; },
     escape(value = '') { return String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); },
@@ -30,21 +42,101 @@
 
   function mountNav() {
     const root = document.querySelector('[data-navbar]'); if (!root) return;
-    const user = API.user(); const name = user.nombre || 'Estudiante'; const initials = name.split(/\s+/).slice(0,2).map(x => x[0]).join('').toUpperCase();
-    root.innerHTML = `<header class="topbar"><a class="brand" href="/estudiante/catalogo.html"><span class="brand-mark">📖</span><span>BibliotecAL</span></a><div class="toolbar"><input id="nav-search" type="search" placeholder="Buscar libros, autores..." aria-label="Buscar libros, autores"><select id="nav-genre" aria-label="Filtrar por género"><option value="">Filtro · Género</option></select><label class="pill" style="cursor:pointer"><input id="nav-available" type="checkbox" style="margin-right:6px">Disponibles</label></div><nav class="navlinks"><a href="/estudiante/catalogo.html">Catálogo</a><a href="/estudiante/mis-solicitudes.html">Mis Solicitudes</a><a href="/estudiante/historial.html">Historial</a><a href="/estudiante/multas.html">Multas</a></nav><div class="profile"><button class="profile-toggle" id="profile-toggle"><span class="avatar">${API.escape(initials)}</span><span class="profile-name">${API.escape(name)}⌄</span></button><div class="profile-menu" id="profile-menu"><a href="/estudiante/historial.html">Historial Préstamos</a><a href="/estudiante/mis-solicitudes.html">Solicitudes</a><a href="/estudiante/multas.html">Mis Multas</a><button id="logout-button">Cerrar Sesión</button></div></div></header>`;
-    root.querySelector('#profile-toggle').onclick = () => root.querySelector('#profile-menu').classList.toggle('open');
+    const user = API.user();
+    const isAdmin = user.rol === 'ADMIN' || root.dataset.navbar === 'admin';
+    const homeHref = isAdmin ? '/admin/libros.html' : '/estudiante/catalogo.html';
+    const catalogPage = isAdmin ? 'libros.html' : 'catalogo.html';
+    const showBookToolbar = !isAdmin || root.dataset.toolbar === 'books' || location.pathname.endsWith('/libros.html');
+    const name = user.nombre || (isAdmin ? 'Administrador' : 'Estudiante');
+    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'US';
+
+    const toolbarHtml = showBookToolbar
+      ? `<div class="toolbar"><input id="nav-search" type="search" placeholder="Buscar libros, autores..." aria-label="Buscar libros, autores"><select id="nav-genre" aria-label="Filtrar por género"><option value="">Filtro · Género</option></select>${isAdmin ? '' : '<label class="pill" style="cursor:pointer"><input id="nav-available" type="checkbox" style="margin-right:6px">Disponibles</label>'}</div>`
+      : '';
+
+    const navLinks = isAdmin ? '' : `<nav class="navlinks"><a href="/estudiante/catalogo.html">Catálogo</a><a href="/estudiante/mis-solicitudes.html">Mis Solicitudes</a><a href="/estudiante/historial.html">Historial</a><a href="/estudiante/multas.html">Multas</a></nav>`;
+    const menuItems = isAdmin
+      ? [
+          { href: '/admin/usuarios.html', label: 'Usuarios' },
+          { href: '/admin/libros.html', label: 'Libros' },
+          { href: '/admin/prestamos.html', label: 'Préstamos' },
+          { href: '/admin/multas.html', label: 'Multas' }
+        ]
+      : [
+          { href: '/estudiante/historial.html', label: 'Historial Préstamos' },
+          { href: '/estudiante/mis-solicitudes.html', label: 'Solicitudes' },
+          { href: '/estudiante/multas.html', label: 'Mis Multas' }
+        ];
+
+    const menuHtml = menuItems
+      .map(item => `<a href="${item.href}" class="${location.pathname === item.href ? 'active' : ''}">${item.label}</a>`)
+      .join('');
+
+    const caretSvg = `<span class="profile-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>`;
+
+    root.innerHTML = `<header class="topbar"><a class="brand" href="${homeHref}"><span class="brand-mark">📖</span><span>BibliotecAL</span></a>${toolbarHtml}${navLinks}<div class="profile" style="${isAdmin ? 'margin-left:auto' : ''}"><button class="profile-toggle" id="profile-toggle" type="button" aria-expanded="false"><span class="avatar">${API.escape(initials)}</span><span class="profile-name">${API.escape(name)}${caretSvg}</span></button><div class="profile-menu" id="profile-menu">${menuHtml}<button id="logout-button" type="button">Cerrar Sesión</button></div></div></header>`;
+
+    const profile = root.querySelector('.profile');
+    const toggle = root.querySelector('#profile-toggle');
+    const menu = root.querySelector('#profile-menu');
+    toggle.onclick = event => {
+      event.stopPropagation();
+      const open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    document.addEventListener('click', event => {
+      if (!profile.contains(event.target)) {
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
     root.querySelector('#logout-button').onclick = API.logout;
-    root.querySelector('#nav-search').oninput = runSearch;
-    root.querySelector('#nav-genre').onchange = runSearch;
-    root.querySelector('#nav-available').onchange = runSearch;
+
+    const searchInput = root.querySelector('#nav-search');
+    const genreSelect = root.querySelector('#nav-genre');
+    const availableCheckbox = root.querySelector('#nav-available');
+
     async function runSearch() {
-      if (!location.pathname.endsWith('catalogo.html')) { location.href = `/estudiante/catalogo.html?q=${encodeURIComponent(root.querySelector('#nav-search').value)}&genero=${encodeURIComponent(root.querySelector('#nav-genre').value)}&disponible=${root.querySelector('#nav-available').checked}`; return; }
-      const params = new URLSearchParams(); const q = root.querySelector('#nav-search').value; const g = root.querySelector('#nav-genre').value;
-      if (q) params.set('q', q); if (g) params.set('genero', g); if (root.querySelector('#nav-available').checked) params.set('disponible','true');
-      document.dispatchEvent(new CustomEvent('catalog:filter', {detail: params.toString()}));
+      if (!location.pathname.endsWith(catalogPage)) {
+        location.href = `${homeHref}?q=${encodeURIComponent(searchInput.value)}&genero=${encodeURIComponent(genreSelect.value)}&disponible=${Boolean(availableCheckbox?.checked)}`;
+        return;
+      }
+      const params = new URLSearchParams();
+      const q = searchInput.value;
+      const g = genreSelect.value;
+      if (q) params.set('q', q);
+      if (g) params.set('genero', g);
+      if (availableCheckbox?.checked) params.set('disponible', 'true');
+      document.dispatchEvent(new CustomEvent('catalog:filter', { detail: params.toString() }));
     }
-    API.get('/api/libros').then(books => [...new Set(books.map(b => b.genero).filter(Boolean))].sort().forEach(g => { const option = document.createElement('option'); option.value = g; option.textContent = g; root.querySelector('#nav-genre').append(option); })).catch(() => {});
-    const params = new URLSearchParams(location.search); if (params.has('q')) root.querySelector('#nav-search').value = params.get('q'); if (params.has('genero')) root.querySelector('#nav-genre').value = params.get('genero'); if (params.get('disponible') === 'true') root.querySelector('#nav-available').checked = true;
+
+    API.loadNavGenres = () => {
+      const sel = root.querySelector('#nav-genre');
+      if (!sel) return Promise.resolve();
+      return API.get('/api/libros').then(books => {
+        const current = sel.value || new URLSearchParams(location.search).get('genero') || '';
+        sel.innerHTML = '<option value="">Filtro · Género</option>';
+        [...new Set(books.map(b => b.genero).filter(Boolean))].sort().forEach(g => {
+          const option = document.createElement('option');
+          option.value = g;
+          option.textContent = g;
+          sel.append(option);
+        });
+        if (current) sel.value = current;
+      }).catch(() => {});
+    };
+
+    if (showBookToolbar) {
+      searchInput.oninput = runSearch;
+      genreSelect.onchange = runSearch;
+      if (availableCheckbox) availableCheckbox.onchange = runSearch;
+      API.loadNavGenres();
+
+      const params = new URLSearchParams(location.search);
+      if (params.has('q')) searchInput.value = params.get('q');
+      if (params.has('genero')) genreSelect.value = params.get('genero');
+      if (availableCheckbox && params.get('disponible') === 'true') availableCheckbox.checked = true;
+    }
   }
   document.addEventListener('DOMContentLoaded', mountNav);
 })();

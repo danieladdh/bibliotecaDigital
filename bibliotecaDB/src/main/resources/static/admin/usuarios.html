@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios · Admin BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+  </head>
+  <body>
+    <div data-navbar="admin"></div>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <h1>Usuarios</h1>
+          <p id="user-count">Gestiona prestadores y consulta las cuentas registradas.</p>
+        </div>
+        <button class="btn" id="add-user" type="button">+ Agregar prestador</button>
+      </div>
+
+      <form class="filter-row" id="filters">
+        <div class="form-group">
+          <label for="role-filter">Rol</label>
+          <select id="role-filter">
+            <option value="">Todos</option>
+            <option value="PRESTADOR">Prestador</option>
+            <option value="ESTUDIANTE">Estudiante</option>
+            <option value="ADMIN">Administrador</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;min-width:220px">
+          <label for="search-user">Buscar</label>
+          <input id="search-user" type="search" placeholder="Nombre o matrícula / código">
+        </div>
+        <button class="btn soft" id="clear" type="button">Limpiar</button>
+      </form>
+
+      <p class="notice">Los estudiantes se registran por cuenta propia desde el portal público; como administrador puedes consultarlos o darlos de baja, pero no crear ni modificar cuentas de estudiante.</p>
+
+      <div id="user-list" class="horizontal-list"></div>
+    </main>
+
+    <div class="modal" id="user-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <h2 id="user-modal-title">Agregar prestador</h2>
+        <p class="muted" id="user-modal-subtitle">Solo se pueden crear o modificar cuentas con rol Prestador.</p>
+        <form id="user-form">
+          <div class="form-group">
+            <label for="user-nombre">Nombre completo *</label>
+            <input id="user-nombre" required maxlength="100">
+          </div>
+          <div class="form-group">
+            <label for="user-matricula">Código de prestador *</label>
+            <input id="user-matricula" required maxlength="60">
+          </div>
+          <div class="form-group">
+            <label for="user-password" id="user-password-label">Contraseña *</label>
+            <input id="user-password" type="password" minlength="6" autocomplete="new-password">
+            <small class="muted" id="user-password-hint">Mínimo 6 caracteres.</small>
+          </div>
+          <p class="notice error" id="user-error" hidden></p>
+          <div class="modal-actions">
+            <button class="btn soft" data-close type="button">Cancelar</button>
+            <button class="btn" type="submit">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="user-detail-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <div id="user-detail-content"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="delete-modal">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <h2>Dar de baja usuario</h2>
+        <p id="delete-text"></p>
+        <div class="modal-actions">
+          <button class="btn soft" data-close type="button">Cancelar</button>
+          <button class="btn wine" id="confirm-delete" type="button">Dar de baja</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/admin/usuarios.js"></script>
+  </body>
+</html>

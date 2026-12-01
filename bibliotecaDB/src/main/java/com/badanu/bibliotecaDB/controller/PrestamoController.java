@@ -78,6 +78,7 @@ public class PrestamoController {
     @GetMapping
     @PreAuthorize("hasAnyRole('PRESTADOR','ADMIN')")
     public List<Prestamo> historialGlobal(
+            @RequestParam(required = false) String estudianteId,
             @RequestParam(required = false) String estudiante,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String titulo,
@@ -86,7 +87,7 @@ public class PrestamoController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate vencDesde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate vencHasta) {
-        return service.buscar(null, estudiante, categoria, titulo, estado,
+        return service.buscar(estudianteId, estudiante, categoria, titulo, estado,
                 desde, hasta, vencDesde, vencHasta);
     }
 }

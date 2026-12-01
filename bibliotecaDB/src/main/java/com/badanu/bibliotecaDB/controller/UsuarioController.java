@@ -24,6 +24,12 @@ public class UsuarioController {
         return service.crearPrestador(r);
     }
 
+    @PutMapping("/{id}")
+    public Usuario actualizarPrestador(@PathVariable String id,
+                                       @Valid @RequestBody UsuarioService.ActualizarPrestadorRequest r) {
+        return service.actualizarPrestador(id, r);
+    }
+
     @GetMapping
     public List<Usuario> listar(@RequestParam(required = false) Rol rol) {
         return service.listar(rol);

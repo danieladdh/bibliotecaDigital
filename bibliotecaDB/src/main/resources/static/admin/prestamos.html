@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Préstamos · Admin BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+  </head>
+  <body>
+    <div data-navbar="admin"></div>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <h1>Préstamos</h1>
+          <p id="loan-count">Consulta global del historial de préstamos y solicitudes (solo lectura).</p>
+        </div>
+      </div>
+
+      <form class="filter-row" id="filters">
+        <div class="form-group">
+          <label for="student">Estudiante</label>
+          <input id="student" placeholder="Matrícula o nombre">
+        </div>
+        <div class="form-group">
+          <label for="title">Libro</label>
+          <input id="title" placeholder="Título">
+        </div>
+        <div class="form-group">
+          <label for="category">Categoría</label>
+          <select id="category">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="state">Estado</label>
+          <select id="state">
+            <option value="">Todos</option>
+            <option value="EN_ESPERA">En espera</option>
+            <option value="ACTIVO">Activo</option>
+            <option value="RECHAZADA">Rechazado</option>
+            <option value="ENTREGADO_A_TIEMPO">Entregado a tiempo</option>
+            <option value="ENTREGADO_CON_RETRASO">Entrega con retraso</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="from">Solicitud desde</label>
+          <input id="from" type="date">
+        </div>
+        <div class="form-group">
+          <label for="to">Solicitud hasta</label>
+          <input id="to" type="date">
+        </div>
+        <div class="form-group">
+          <label for="venc-from">Vencimiento desde</label>
+          <input id="venc-from" type="date">
+        </div>
+        <div class="form-group">
+          <label for="venc-to">Vencimiento hasta</label>
+          <input id="venc-to" type="date">
+        </div>
+        <button class="btn" type="submit">Filtrar</button>
+        <button class="btn soft" id="clear" type="button">Limpiar</button>
+      </form>
+
+      <div id="loan-list" class="horizontal-list"></div>
+    </main>
+
+    <div class="modal" id="loan-detail">
+      <div class="modal-panel">
+        <button class="modal-close" data-close type="button">×</button>
+        <div id="loan-detail-content"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/admin/prestamos.js"></script>
+  </body>
+</html>

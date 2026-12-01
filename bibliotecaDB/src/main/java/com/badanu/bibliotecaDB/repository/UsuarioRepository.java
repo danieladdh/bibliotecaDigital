@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UsuarioRepository extends MongoRepository<Usuario, String> {
+    Optional<Usuario> findByMatricula(String matricula);
     Optional<Usuario> findByMatriculaAndActivoTrue(String matricula);
     boolean existsByMatricula(String matricula);
     List<Usuario> findByActivoTrue();
