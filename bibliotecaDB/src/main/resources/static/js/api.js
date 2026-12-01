@@ -74,7 +74,7 @@
 
     const caretSvg = `<span class="profile-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>`;
 
-    root.innerHTML = `<header class="topbar"><a class="brand" href="${homeHref}"><span class="brand-mark">📖</span><span>BibliotecAL</span></a>${toolbarHtml}${navLinks}<div class="profile" style="${isAdmin ? 'margin-left:auto' : ''}"><button class="profile-toggle" id="profile-toggle" type="button" aria-expanded="false"><span class="avatar">${API.escape(initials)}</span><span class="profile-name">${API.escape(name)}${caretSvg}</span></button><div class="profile-menu" id="profile-menu">${menuHtml}<button id="logout-button" type="button">Cerrar Sesión</button></div></div></header>`;
+    root.innerHTML = `<header class="topbar"><a class="brand" href="${homeHref}" aria-label="AcervoPy, Biblioteca Digital - inicio"><img class="brand-logo" src="/logocompleto.png" alt="AcervoPy Biblioteca Digital"></a>${toolbarHtml}${navLinks}<div class="profile" style="${isAdmin ? 'margin-left:auto' : ''}"><button class="profile-toggle" id="profile-toggle" type="button" aria-expanded="false"><span class="avatar">${API.escape(initials)}</span><span class="profile-name">${API.escape(name)}${caretSvg}</span></button><div class="profile-menu" id="profile-menu">${menuHtml}<button id="logout-button" type="button">Cerrar Sesión</button></div></div></header>`;
 
     const profile = root.querySelector('.profile');
     const toggle = root.querySelector('#profile-toggle');
