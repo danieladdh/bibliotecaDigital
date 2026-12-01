@@ -11,7 +11,12 @@
     <!-- Barra superior -->
     <header class="topbar topbar-prestador">
       <a class="brand" href="panel-prestador.html">
-        <span class="brand-mark">📖</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </span>
         <span>BibliotecAL</span>
       </a>
 
@@ -69,7 +74,7 @@
 
       <!-- Barra de búsqueda y filtro contextual -->
       <section class="controls-bar">
-        <div class="search-controls" style="max-width: 100%; width: 100%;">
+        <div class="search-controls">
           <input id="buscador-global" type="search" placeholder="Buscar por título, estudiante o matrícula...">
           <select id="filtro-global" aria-label="Filtrar resultados"></select>
         </div>
@@ -120,8 +125,7 @@
         </div>
 
         <div class="form-group" id="bloque-dano" hidden>
-          <label for="input-monto-dano">Monto adicional por daño ($)</label>
-          <input type="number" id="input-monto-dano" min="0" value="0">
+          <p>Cargo fijo por daño físico: <strong>$100 MXN</strong>.</p>
         </div>
 
         <div id="bloque-total-multa" class="notice error" hidden>

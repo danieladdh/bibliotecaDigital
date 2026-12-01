@@ -1,6 +1,7 @@
 (() => {
   // Tarifa diaria por retraso y utilidades compartidas de api.js
-  const TARIFA_POR_DIA = 15;
+  const TARIFA_POR_DIA = 10;
+  const CARGO_POR_DANIO = 100;
   const esc = API.escape;
   const money = n => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n || 0);
 
@@ -272,20 +273,9 @@
   }
 
   async function procesarSolicitud(id, accion) {
-    const ahora = new Date();
-    const dosSemanas = new Date(ahora);
-    dosSemanas.setDate(ahora.getDate() + 14);
-
     try {
-      await API.request(`/api/prestamos/${encodeURIComponent(id)}/${accion}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          aprobadoPor: obtenerId(usuarioActual) || usuarioActual.matricula,
-          fechaAprobacion: ahora.toISOString(),
-          fechaVencimiento: dosSemanas.toISOString()
-        })
-      });
-      API.toast(accion === 'aprobar' ? 'Solicitud aprobada (vencimiento a 14 días).' : 'Solicitud rechazada.');
+      await API.patch(`/api/prestamos/${encodeURIComponent(id)}/${accion}`);
+      API.toast(accion === 'aprobar' ? 'Solicitud aprobada.' : 'Solicitud rechazada.');
       await cargarDatos();
     } catch (err) {
       API.toast(err.message, true);
@@ -378,7 +368,6 @@
 
     document.getElementById('check-dano').checked = false;
     document.getElementById('bloque-dano').hidden = true;
-    document.getElementById('input-monto-dano').value = 0;
 
     recalcularDevolucion();
     abrirModal('modal-devolucion');
@@ -386,7 +375,7 @@
 
   function recalcularDevolucion() {
     const conDano = document.getElementById('check-dano').checked;
-    const montoDano = conDano ? (parseFloat(document.getElementById('input-monto-dano').value) || 0) : 0;
+    const montoDano = conDano ? CARGO_POR_DANIO : 0;
     const total = montoRetrasoActual + montoDano;
 
     const bloqueTotal = document.getElementById('bloque-total-multa');
@@ -406,44 +395,19 @@
 
   document.getElementById('check-dano').onchange = function () {
     document.getElementById('bloque-dano').hidden = !this.checked;
-    if (!this.checked) document.getElementById('input-monto-dano').value = 0;
     recalcularDevolucion();
   };
-
-  document.getElementById('input-monto-dano').oninput = recalcularDevolucion;
 
   document.getElementById('btn-confirmar-devolucion').onclick = async () => {
     if (!prestamoSeleccionado) return;
     const id = obtenerId(prestamoSeleccionado);
     const conDano = document.getElementById('check-dano').checked;
-    const montoDano = conDano ? (parseFloat(document.getElementById('input-monto-dano').value) || 0) : 0;
-    const total = montoRetrasoActual + montoDano;
 
     try {
-      await API.request(`/api/prestamos/${encodeURIComponent(id)}/devolver`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          estado: diasRetrasoActual > 0 ? 'ENTREGADO_CON_RETRASO' : 'ENTREGADO_A_TIEMPO',
-          fechaDevolucionReal: new Date().toISOString()
-        })
-      });
-
-      if (total > 0) {
-        await API.post('/api/multas', {
-          prestamoId: id,
-          estudianteId: prestamoSeleccionado.estudianteId || '',
-          matricula: prestamoSeleccionado.matricula || '',
-          tipo: conDano ? 'DANIO' : 'RETRASO',
-          diasRetraso: diasRetrasoActual,
-          monto: total,
-          estado: 'PENDIENTE',
-          motivo: conDano ? 'Daño físico al libro' : `Retraso de ${diasRetrasoActual} días`,
-          fechaCreacion: new Date().toISOString()
-        });
-      }
+      await API.patch(`/api/prestamos/${encodeURIComponent(id)}/devolver?danio=${conDano}`);
 
       cerrarModales();
-      API.toast('Devolución registrada con éxito.');
+      API.toast('Devolución registrada; las multas aplicables se generaron automáticamente.');
       await cargarDatos();
     } catch (err) {
       API.toast(err.message, true);
