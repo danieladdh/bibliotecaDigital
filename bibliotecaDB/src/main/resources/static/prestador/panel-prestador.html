@@ -8,131 +8,142 @@
     <link rel="stylesheet" href="prestador.css">
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="panel-prestador.html">
-          <img class="brand-logo" src="../logocompleto.png" alt="AcervoPy Biblioteca Digital">
-        </a>
+    <!-- Barra superior -->
+    <header class="topbar topbar-prestador">
+      <a class="brand" href="panel-prestador.html">
+        <span class="brand-mark">📖</span>
+        <span>BibliotecAL</span>
+      </a>
 
-        <div class="search-bar">
-          <input type="search" id="buscadorGlobal" placeholder="Buscar por título, alumno o matrícula...">
-          <select id="filtroGlobal" aria-label="Filtrar resultados"></select>
-        </div>
-
-        <div class="profile-wrap">
-          <button class="profile-chip" id="profile-btn" type="button">
-            <span class="avatar" id="user-initials">PR</span>
-            <span id="user-name">Prestador ⌄</span>
-          </button>
-          <div class="profile-menu" id="profile-menu">
-            <div class="muted" id="user-role-info" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;"></div>
-            <button type="button" id="btn-logout" style="color: var(--wine);">Cerrar sesión</button>
-          </div>
+      <div class="profile">
+        <button class="profile-toggle" id="profile-btn" type="button">
+          <span class="avatar" id="user-initials">PR</span>
+          <span class="profile-name" id="user-name">Prestador ⌄</span>
+        </button>
+        <div class="profile-menu" id="profile-menu">
+          <span class="muted" id="user-role-info" style="padding: 8px 10px; font-size: .85rem;">PRESTADOR</span>
+          <button type="button" id="btn-logout">Cerrar Sesión</button>
         </div>
       </div>
     </header>
 
+    <!-- Sub-barra de pestañas -->
     <nav class="subnav-tabs">
       <div class="subnav-inner">
-        <button class="tab-btn active" data-target="vista-solicitudes" type="button">
-          Solicitudes <span class="tab-badge" id="badge-solicitudes">0</span>
+        <button type="button" class="tab-btn active" data-tab="vista-solicitudes">
+          Solicitudes de Préstamo <span class="tab-badge" id="badge-solicitudes">0</span>
         </button>
-        <button class="tab-btn" data-target="vista-prestamos" type="button">
+        <button type="button" class="tab-btn" data-tab="vista-prestamos">
           Préstamos Activos <span class="tab-badge" id="badge-prestamos">0</span>
         </button>
-        <button class="tab-btn" data-target="vista-multas" type="button">
-          Multas <span class="tab-badge" id="badge-multas">0</span>
+        <button type="button" class="tab-btn" data-tab="vista-multas">
+          Gestión de Multas <span class="tab-badge" id="badge-multas">0</span>
         </button>
       </div>
     </nav>
 
     <main class="page">
-      <section class="stats-grid" style="margin-bottom: 1.5rem;">
-        <div class="stat-card">
-          <small class="muted">Solicitudes en espera</small>
+      <!-- Encabezado -->
+      <div class="page-heading">
+        <div>
+          <h1>Panel del Prestador</h1>
+          <p>Administra solicitudes en espera, entregas, devoluciones y multas de la biblioteca.</p>
+        </div>
+      </div>
+
+      <!-- Tarjetas de resumen -->
+      <section class="stats-grid">
+        <article class="stat-card" data-jump="vista-solicitudes">
+          <span>Solicitudes en espera</span>
           <strong id="stat-solicitudes">0</strong>
-        </div>
-        <div class="stat-card">
-          <small class="muted">Préstamos activos</small>
+        </article>
+        <article class="stat-card teal" data-jump="vista-prestamos">
+          <span>Préstamos activos</span>
           <strong id="stat-prestamos">0</strong>
-        </div>
-        <div class="stat-card">
-          <small class="muted">Multas pendientes</small>
+        </article>
+        <article class="stat-card wine" data-jump="vista-multas">
+          <span>Multas pendientes</span>
           <strong id="stat-multas">0</strong>
+        </article>
+      </section>
+
+      <!-- Barra de búsqueda y filtro contextual -->
+      <section class="controls-bar">
+        <div class="search-controls" style="max-width: 100%; width: 100%;">
+          <input id="buscador-global" type="search" placeholder="Buscar por título, estudiante o matrícula...">
+          <select id="filtro-global" aria-label="Filtrar resultados"></select>
         </div>
       </section>
 
-      <!-- 1. VISTA: SOLICITUDES -->
+      <!-- Vista 1: Solicitudes de préstamo -->
       <section id="vista-solicitudes" class="tab-panel active">
-        <div class="section-head">
-          <h2>Solicitudes de Préstamo</h2>
+        <div class="section-title">
+          <h2>Solicitudes en espera</h2>
         </div>
         <div id="lista-solicitudes" class="horizontal-list"></div>
       </section>
 
-      <!-- 2. VISTA: PRÉSTAMOS ACTIVOS -->
+      <!-- Vista 2: Préstamos activos -->
       <section id="vista-prestamos" class="tab-panel">
-        <div class="section-head">
-          <h2>Préstamos Activos</h2>
+        <div class="section-title">
+          <h2>Préstamos activos</h2>
         </div>
         <div id="lista-prestamos" class="horizontal-list"></div>
       </section>
 
-      <!-- 3. VISTA: MULTAS -->
+      <!-- Vista 3: Gestión de multas -->
       <section id="vista-multas" class="tab-panel">
-        <div class="section-head">
-          <h2>Gestión de Multas</h2>
-          <button class="btn" id="btn-abrir-nueva-multa" type="button" style="display: none;">+ Nueva multa</button>
+        <div class="section-title">
+          <h2>Gestión de multas</h2>
+          <button type="button" class="btn wine" id="btn-abrir-nueva-multa">+ Nueva multa</button>
         </div>
         <div id="lista-multas" class="horizontal-list"></div>
       </section>
     </main>
 
-    <!-- MODAL 1: CONFIRMAR DEVOLUCIÓN -->
+    <!-- Modal 1: Confirmar devolución -->
     <div class="modal" id="modal-devolucion">
-      <div class="modal-card">
-        <div class="section-head">
-          <h3>Confirmar devolución</h3>
-          <button class="icon-btn" type="button" data-close>&times;</button>
-        </div>
-        <p id="dev-info-libro" class="muted" style="margin-bottom: 1rem;"></p>
+      <div class="modal-panel">
+        <button type="button" class="modal-close" data-close>&times;</button>
+        <h2>Registrar devolución</h2>
+        <p class="muted" id="dev-info-libro"></p>
 
-        <div id="bloque-retraso" class="notice error" hidden style="margin-bottom: 1rem;">
-          Retraso detectado: <strong id="dev-dias">0</strong> días ($<strong id="dev-monto-retraso">0</strong>)
+        <div id="bloque-retraso" class="notice error" hidden>
+          Retraso detectado: <strong id="dev-dias">0</strong> día(s) · Cargo: $<strong id="dev-monto-retraso">0</strong>
         </div>
 
-        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; cursor: pointer;">
-          <input type="checkbox" id="check-dano" style="width: auto;">
-          <span>Agregar cargo por daño físico</span>
-        </label>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="check-dano" style="width: auto;">
+            Agregar cargo por daño físico al libro
+          </label>
+        </div>
 
-        <div id="bloque-dano" class="form-group" hidden style="margin-bottom: 1rem;">
-          <label for="input-monto-dano">Monto adicional ($):</label>
+        <div class="form-group" id="bloque-dano" hidden>
+          <label for="input-monto-dano">Monto adicional por daño ($)</label>
           <input type="number" id="input-monto-dano" min="0" value="0">
         </div>
 
-        <div id="bloque-total-multa" hidden style="padding: 0.75rem 0; border-top: 1px solid var(--line); font-weight: 700; color: var(--wine);">
-          Total multa a generar: $<span id="dev-total-multa">0.00</span>
+        <div id="bloque-total-multa" class="notice error" hidden>
+          Total de multa a generar: $<strong id="dev-total-multa">0.00</strong>
         </div>
 
-        <div class="modal-actions">
-          <button class="btn btn-outline" type="button" data-close>Cancelar</button>
-          <button class="btn" type="button" id="btn-confirmar-devolucion">Confirmar devolución</button>
+        <div class="card-actions" style="margin-top: 1.2rem;">
+          <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+          <button type="button" class="btn" id="btn-confirmar-devolucion">Confirmar devolución</button>
         </div>
       </div>
     </div>
 
-    <!-- MODAL 2: GENERAR NUEVA MULTA -->
+    <!-- Modal 2: Nueva multa manual -->
     <div class="modal" id="modal-nueva-multa">
-      <div class="modal-card">
-        <div class="section-head">
-          <h3>Generar Nueva Multa</h3>
-          <button class="icon-btn" type="button" data-close>&times;</button>
-        </div>
+      <div class="modal-panel">
+        <button type="button" class="modal-close" data-close>&times;</button>
+        <h2>Generar nueva multa</h2>
 
-        <form id="form-nueva-multa" class="form-grid">
+        <form id="form-nueva-multa">
           <div class="form-group">
-            <label for="multa-matricula">Matrícula del alumno</label>
+            <label for="multa-matricula">Matrícula del estudiante</label>
             <input type="text" id="multa-matricula" placeholder="Ej. EST001" required>
           </div>
 
@@ -146,41 +157,45 @@
           <div class="form-group">
             <label for="multa-tipo">Tipo de sanción</label>
             <select id="multa-tipo" required>
-              <option value="DANIO">Daño físico al libro</option>
+              <option value="DANIO">Daño físico</option>
               <option value="EXTRAVIO">Extravío</option>
-              <option value="RETRASO">Retraso en entrega</option>
+              <option value="RETRASO">Retraso</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="multa-motivo">Motivo / descripción</label>
-            <input type="text" id="multa-motivo" placeholder="Ej. Daño físico al libro" required>
+            <label for="multa-motivo">Motivo / Descripción</label>
+            <input type="text" id="multa-motivo" placeholder="Describe brevemente el motivo" required>
           </div>
 
           <div class="form-group">
-            <label for="multa-monto">Monto ($)</label>
-            <input type="number" id="multa-monto" min="1" placeholder="Ej. 100" required>
+            <label for="multa-monto">Monto ($ MXN)</label>
+            <input type="number" id="multa-monto" min="1" step="0.01" placeholder="Ej. 150" required>
           </div>
 
-          <div class="modal-actions">
-            <button class="btn btn-outline" type="button" data-close>Cancelar</button>
-            <button class="btn wine" type="submit">Generar multa</button>
+          <div class="card-actions" style="margin-top: 1.2rem;">
+            <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+            <button type="submit" class="btn wine">Generar multa</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- MODAL 3: CONFIRMACIÓN GENERAL -->
+    <!-- Modal 3: Confirmación general -->
     <div class="modal" id="modal-confirmacion">
-      <div class="modal-card" style="max-width: 400px;">
-        <h3 id="conf-titulo">Confirmar acción</h3>
-        <p id="conf-mensaje" class="muted" style="margin: 0.75rem 0 1.25rem;"></p>
-        <div class="modal-actions">
-          <button class="btn btn-outline" type="button" data-close>Cancelar</button>
-          <button class="btn" type="button" id="conf-aceptar">Confirmar</button>
+      <div class="modal-panel" style="max-width: 440px;">
+        <button type="button" class="modal-close" data-close>&times;</button>
+        <h2 id="conf-titulo">Confirmar acción</h2>
+        <p class="muted" id="conf-mensaje"></p>
+        <div class="card-actions" style="margin-top: 1.2rem;">
+          <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+          <button type="button" class="btn" id="conf-aceptar">Confirmar</button>
         </div>
       </div>
     </div>
+
+    <!-- Notificación flotante (Toast) -->
+    <div id="toast" class="toast"></div>
 
     <script src="../js/api.js"></script>
     <script src="prestador.js"></script>
