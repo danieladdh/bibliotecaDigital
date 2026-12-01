@@ -81,8 +81,11 @@
 
           if (result.rol === 'ESTUDIANTE') {
             location.href = 'estudiante/catalogo.html';
-          } else {
-            error.textContent = 'Acceso confirmado. El portal de este rol no forma parte de esta interfaz.';
+          } else if (result.rol === 'PRESTADOR') {
+            location.href = 'prestador/panel-prestador.html';
+          } else if (result.rol === 'ADMIN') {
+            // Dany pone aqui el suyo
+            error.textContent = 'Acceso confirmado. El portal de administrador aún no está disponible.';
             error.hidden = false;
           }
         } catch (err) {

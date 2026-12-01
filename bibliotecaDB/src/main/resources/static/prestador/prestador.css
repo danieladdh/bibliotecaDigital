@@ -1,0 +1,93 @@
+/* Sub-barra de pestañas del panel del prestador */
+.subnav-tabs {
+  background: var(--sage);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.subnav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.85rem 1.1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 3px solid transparent;
+  transition: background 0.15s ease;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tab-btn.active {
+  background: var(--teal);
+  border-bottom-color: #ffffff;
+}
+
+.tab-badge {
+  background: #ffffff;
+  color: var(--teal);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Variantes de botones y píldoras */
+.btn.wine {
+  background: var(--wine);
+  color: #ffffff;
+}
+
+.btn.wine:hover {
+  background: var(--wine-dark);
+}
+
+.btn-sm {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  border-radius: 10px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.pill.teal {
+  background: #e3f2f1;
+  color: var(--teal);
+}
+
+.pill.wine {
+  background: #f8e6e6;
+  color: var(--wine);
+}
+
+.profile-menu.open {
+  display: grid;
+}

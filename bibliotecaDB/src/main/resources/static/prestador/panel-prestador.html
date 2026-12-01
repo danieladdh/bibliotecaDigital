@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel del Prestador · BibliotecAL</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="prestador.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="panel-prestador.html">
+          <span class="brand-mark">📖</span>
+          <span>BibliotecAL</span>
+        </a>
+
+        <div class="search-bar">
+          <input type="search" id="buscadorGlobal" placeholder="Buscar por título, alumno o matrícula...">
+          <select id="filtroGlobal" aria-label="Filtrar resultados"></select>
+        </div>
+
+        <div class="profile-wrap">
+          <button class="profile-chip" id="profile-btn" type="button">
+            <span class="avatar" id="user-initials">PR</span>
+            <span id="user-name">Prestador ⌄</span>
+          </button>
+          <div class="profile-menu" id="profile-menu">
+            <div class="muted" id="user-role-info" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;"></div>
+            <button type="button" id="btn-logout" style="color: var(--wine);">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="subnav-tabs">
+      <div class="subnav-inner">
+        <button class="tab-btn active" data-target="vista-solicitudes" type="button">
+          Solicitudes <span class="tab-badge" id="badge-solicitudes">0</span>
+        </button>
+        <button class="tab-btn" data-target="vista-prestamos" type="button">
+          Préstamos Activos <span class="tab-badge" id="badge-prestamos">0</span>
+        </button>
+        <button class="tab-btn" data-target="vista-multas" type="button">
+          Multas <span class="tab-badge" id="badge-multas">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="page">
+      <section class="stats-grid" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <small class="muted">Solicitudes en espera</small>
+          <strong id="stat-solicitudes">0</strong>
+        </div>
+        <div class="stat-card">
+          <small class="muted">Préstamos activos</small>
+          <strong id="stat-prestamos">0</strong>
+        </div>
+        <div class="stat-card">
+          <small class="muted">Multas pendientes</small>
+          <strong id="stat-multas">0</strong>
+        </div>
+      </section>
+
+      <!-- 1. VISTA: SOLICITUDES -->
+      <section id="vista-solicitudes" class="tab-panel active">
+        <div class="section-head">
+          <h2>Solicitudes de Préstamo</h2>
+        </div>
+        <div id="lista-solicitudes" class="horizontal-list"></div>
+      </section>
+
+      <!-- 2. VISTA: PRÉSTAMOS ACTIVOS -->
+      <section id="vista-prestamos" class="tab-panel">
+        <div class="section-head">
+          <h2>Préstamos Activos</h2>
+        </div>
+        <div id="lista-prestamos" class="horizontal-list"></div>
+      </section>
+
+      <!-- 3. VISTA: MULTAS -->
+      <section id="vista-multas" class="tab-panel">
+        <div class="section-head">
+          <h2>Gestión de Multas</h2>
+          <button class="btn" id="btn-abrir-nueva-multa" type="button" style="display: none;">+ Nueva multa</button>
+        </div>
+        <div id="lista-multas" class="horizontal-list"></div>
+      </section>
+    </main>
+
+    <!-- MODAL 1: CONFIRMAR DEVOLUCIÓN -->
+    <div class="modal" id="modal-devolucion">
+      <div class="modal-card">
+        <div class="section-head">
+          <h3>Confirmar devolución</h3>
+          <button class="icon-btn" type="button" data-close>&times;</button>
+        </div>
+        <p id="dev-info-libro" class="muted" style="margin-bottom: 1rem;"></p>
+
+        <div id="bloque-retraso" class="notice error" hidden style="margin-bottom: 1rem;">
+          Retraso detectado: <strong id="dev-dias">0</strong> días ($<strong id="dev-monto-retraso">0</strong>)
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; cursor: pointer;">
+          <input type="checkbox" id="check-dano" style="width: auto;">
+          <span>Agregar cargo por daño físico</span>
+        </label>
+
+        <div id="bloque-dano" class="form-group" hidden style="margin-bottom: 1rem;">
+          <label for="input-monto-dano">Monto adicional ($):</label>
+          <input type="number" id="input-monto-dano" min="0" value="0">
+        </div>
+
+        <div id="bloque-total-multa" hidden style="padding: 0.75rem 0; border-top: 1px solid var(--line); font-weight: 700; color: var(--wine);">
+          Total multa a generar: $<span id="dev-total-multa">0.00</span>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-outline" type="button" data-close>Cancelar</button>
+          <button class="btn" type="button" id="btn-confirmar-devolucion">Confirmar devolución</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: GENERAR NUEVA MULTA -->
+    <div class="modal" id="modal-nueva-multa">
+      <div class="modal-card">
+        <div class="section-head">
+          <h3>Generar Nueva Multa</h3>
+          <button class="icon-btn" type="button" data-close>&times;</button>
+        </div>
+
+        <form id="form-nueva-multa" class="form-grid">
+          <div class="form-group">
+            <label for="multa-matricula">Matrícula del alumno</label>
+            <input type="text" id="multa-matricula" placeholder="Ej. EST001" required>
+          </div>
+
+          <div class="form-group">
+            <label for="multa-prestamo">Préstamo asociado</label>
+            <select id="multa-prestamo" required>
+              <option value="">Selecciona un préstamo...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="multa-tipo">Tipo de sanción</label>
+            <select id="multa-tipo" required>
+              <option value="DANIO">Daño físico al libro</option>
+              <option value="EXTRAVIO">Extravío</option>
+              <option value="RETRASO">Retraso en entrega</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="multa-motivo">Motivo / descripción</label>
+            <input type="text" id="multa-motivo" placeholder="Ej. Daño físico al libro" required>
+          </div>
+
+          <div class="form-group">
+            <label for="multa-monto">Monto ($)</label>
+            <input type="number" id="multa-monto" min="1" placeholder="Ej. 100" required>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-outline" type="button" data-close>Cancelar</button>
+            <button class="btn wine" type="submit">Generar multa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 3: CONFIRMACIÓN GENERAL -->
+    <div class="modal" id="modal-confirmacion">
+      <div class="modal-card" style="max-width: 400px;">
+        <h3 id="conf-titulo">Confirmar acción</h3>
+        <p id="conf-mensaje" class="muted" style="margin: 0.75rem 0 1.25rem;"></p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" type="button" data-close>Cancelar</button>
+          <button class="btn" type="button" id="conf-aceptar">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="prestador.js"></script>
+  </body>
+</html>
