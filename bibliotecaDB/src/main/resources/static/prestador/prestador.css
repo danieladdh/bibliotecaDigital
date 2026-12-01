@@ -1,13 +1,13 @@
 /* Sub-barra de pestañas del panel del prestador */
 .subnav-tabs {
-  background: var(--sage);
+  background: var(--salvia);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .subnav-inner {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 3vw;
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
@@ -33,17 +33,96 @@
 }
 
 .tab-btn.active {
-  background: var(--teal);
+  background: var(--petroleo);
   border-bottom-color: #ffffff;
 }
 
 .tab-badge {
   background: #ffffff;
-  color: var(--teal);
+  color: var(--petroleo);
   font-size: 0.75rem;
   font-weight: 800;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
+}
+
+/* Tarjetas de resumen superior */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 22px;
+}
+
+.stat-card {
+  background: var(--blanco);
+  border-radius: var(--radio);
+  padding: 20px 22px;
+  box-shadow: 0 6px 18px #1526220a;
+  border-left: 5px solid var(--salvia);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.stat-card.teal {
+  border-left-color: var(--petroleo);
+}
+
+.stat-card.wine {
+  border-left-color: var(--vino);
+}
+
+.stat-card span {
+  color: var(--secundario);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.stat-card strong {
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--texto);
+}
+
+/* Barra de búsqueda y filtro contextual */
+.controls-bar {
+  background: var(--blanco);
+  padding: 14px 18px;
+  border-radius: var(--radio);
+  box-shadow: 0 6px 18px #1526220a;
+  margin-bottom: 22px;
+}
+
+.search-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-controls input,
+.search-controls select {
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--crema);
+  padding: 11px 16px;
+  outline: none;
+  color: var(--texto);
+  font-size: 0.94rem;
+}
+
+.search-controls input {
+  flex: 1 1 260px;
+}
+
+.search-controls select {
+  min-width: 220px;
 }
 
 .tab-panel {
@@ -56,18 +135,28 @@
 
 /* Variantes de botones y píldoras */
 .btn.wine {
-  background: var(--wine);
+  background: var(--vino);
   color: #ffffff;
 }
 
 .btn.wine:hover {
-  background: var(--wine-dark);
+  background: var(--vino-hover);
+}
+
+.btn-outline {
+  background: var(--blanco);
+  color: var(--petroleo);
+  border: 1px solid var(--petroleo);
+}
+
+.btn-outline:hover {
+  background: var(--crema);
 }
 
 .btn-sm {
   padding: 0.55rem 0.9rem;
   font-size: 0.85rem;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .card-actions {
@@ -80,14 +169,20 @@
 
 .pill.teal {
   background: #e3f2f1;
-  color: var(--teal);
+  color: var(--petroleo);
 }
 
 .pill.wine {
   background: #f8e6e6;
-  color: var(--wine);
+  color: var(--vino);
 }
 
 .profile-menu.open {
   display: grid;
+}
+
+@media (max-width: 820px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
 }

@@ -472,6 +472,10 @@
       prestamosData.map(p =>
         `<option value="${esc(obtenerId(p))}">${esc(p.tituloLibro || 'Libro')} (${esc(p.matricula || '')})</option>`
       ).join('');
+    select.onchange = () => {
+      const prestamo = prestamosData.find(p => obtenerId(p) === select.value);
+      document.getElementById('multa-matricula').value = prestamo?.matricula || '';
+    };
   }
 
   document.getElementById('btn-abrir-nueva-multa').onclick = () => abrirModal('modal-nueva-multa');
@@ -484,14 +488,9 @@
     try {
       await API.post('/api/multas', {
         prestamoId,
-        estudianteId: prestamo.estudianteId || '',
-        matricula: document.getElementById('multa-matricula').value.trim(),
         tipo: document.getElementById('multa-tipo').value,
-        diasRetraso: 0,
         monto: parseFloat(document.getElementById('multa-monto').value),
-        estado: 'PENDIENTE',
-        motivo: document.getElementById('multa-motivo').value.trim(),
-        fechaCreacion: new Date().toISOString()
+        motivo: document.getElementById('multa-motivo').value.trim()
       });
       cerrarModales();
       e.target.reset();

@@ -6,6 +6,7 @@ import com.badanu.bibliotecaDB.model.Enums.TipoMulta;
 import com.badanu.bibliotecaDB.model.Multa;
 import com.badanu.bibliotecaDB.model.Prestamo;
 import com.badanu.bibliotecaDB.repository.MultaRepository;
+import com.badanu.bibliotecaDB.repository.PrestamoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,16 @@ public class MultaService {
     private static final int CARGO_DANIO = 100;  // MXN por daño
 
     private final MultaRepository repo;
+    private final PrestamoRepository prestamos;
+
+    public Multa crearManual(String prestamoId, TipoMulta tipo, int monto, String motivo) {
+        if (monto <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "El monto debe ser mayor a 0");
+        }
+        Prestamo prestamo = prestamos.findById(prestamoId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Préstamo no encontrado"));
+        return repo.save(base(prestamo, tipo, monto, 0, motivo.trim()));
+    }
 
     public Multa crearPorRetraso(Prestamo p, int dias) {
         if (dias <= 0) {
